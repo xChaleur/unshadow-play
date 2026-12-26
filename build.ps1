@@ -1,5 +1,5 @@
 # Builds UnShadow Play for normal use. Start it afterwards with RUN.cmd
-param([string]$OutFolder)
+param([string]$OutFolder, [string]$Version = '2.0.3')
 $ErrorActionPreference = 'Stop'
 $work = Join-Path $env:LOCALAPPDATA 'SegraOurs\build'
 $out = if ($OutFolder) { $OutFolder } else { Join-Path $env:LOCALAPPDATA 'SegraOurs\app' }
@@ -36,8 +36,11 @@ if (-not (Copy-Source $work)) { exit 1 }
 # Without Node the interface that came with the source is used as is.
 if (-not (Test-Node)) { (Get-Item (Join-Path $work 'Resources\wwwroot\index.html')).LastWriteTime = Get-Date }
 
+# A numbered build needs its own interface, because the number is built into it
+if ($env:SEGRA_VERSION) { Remove-Item (Join-Path $work 'Resources\wwwroot\index.html') -ErrorAction SilentlyContinue }
+
 Set-Location $work
-dotnet publish Segra.csproj -c Release --self-contained -r win-x64 -f net10.0-windows10.0.19041.0 -p:Version=2.0.3 -p:DebugType=none -o $out
+dotnet publish Segra.csproj -c Release --self-contained -r win-x64 -f net10.0-windows10.0.19041.0 -p:Version=$Version -p:DebugType=none -o $out
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'Build failed. Copy the error lines above and send them over.' -ForegroundColor Red
     exit 1

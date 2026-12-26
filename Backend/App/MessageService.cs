@@ -174,9 +174,12 @@ namespace Segra.Backend.App
                         case "ApplyUpdate":
                             UpdateService.ApplyUpdate();
                             break;
+                        case "DownloadUpdate":
+                            _ = Task.Run(() => UpdateService.UpdateAppIfNecessary(forceCheck: true, download: true));
+                            break;
                         case "CheckForUpdates":
                             Log.Information("CheckForUpdates command received.");
-                            _ = Task.Run(() => UpdateService.UpdateAppIfNecessary(forceCheck: true));
+                            _ = Task.Run(UpdateService.CheckNow);
                             break;
 #if WINDOWS
                         case "InstallHotkeyBroker":
@@ -341,7 +344,8 @@ namespace Segra.Backend.App
                             {
                                 version = appVersion,
 #if WINDOWS
-                                canSelfUpdate = true,
+                                canSelfUpdate = !StorePackage.IsPackaged,
+                                fromStore = StorePackage.IsPackaged,
 #else
                                 canSelfUpdate = false,
 #endif

@@ -14,3 +14,15 @@ export function getRequestedSettingsSection(): string | null {
   }
   return request.id;
 }
+
+// Scrolls to a settings row and lights it up for a moment. False when Settings isn't open.
+export function showSettingsSection(id: string, behavior: ScrollBehavior = 'auto'): boolean {
+  const row = document.getElementById(id);
+  if (!row) return false;
+  row.scrollIntoView({ block: 'center', behavior });
+  row.animate([{ backgroundColor: 'rgb(74 222 128 / 0.18)' }, { backgroundColor: 'transparent' }], {
+    duration: 1800,
+    easing: 'ease-out',
+  });
+  return true;
+}

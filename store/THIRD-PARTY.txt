@@ -1,0 +1,6 @@
+UnShadow Play is free software under the GNU General Public License, version 2. See LICENSE.txt.
+Its source code: https://github.com/xChaleur/unshadow-play
+
+It is a modified version of Segra: https://github.com/Segergren/Segra
+The recorder is from OBS Studio, also under the GPL, version 2: https://github.com/obsproject/obs-studio
+Video is made with FFmpeg and x264: https://ffmpeg.org and https://www.videolan.org/developers/x264.html

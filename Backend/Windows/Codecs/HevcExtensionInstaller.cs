@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Serilog;
 using Segra.Backend.App;
 using global::Windows.Management.Deployment;
@@ -10,8 +11,19 @@ namespace Segra.Backend.Windows.Codecs
         private const int ErrorInstallPackageDowngrade = unchecked((int)0x80073D06);
         private static int _busy;
 
+        // Microsoft's own page for the extension
+        private const string StorePage = "ms-windows-store://pdp/?ProductId=9NMZLZ57R3T7";
+
         public static async Task InstallAsync()
         {
+            // A Store app shouldn't install other packages, so let the Store do it
+            if (StorePackage.IsPackaged)
+            {
+                Process.Start(new ProcessStartInfo(StorePage) { UseShellExecute = true });
+                await MessageService.SendFrontendMessage("HevcExtensionInstallFinished", new { success = false });
+                return;
+            }
+
             if (Interlocked.Exchange(ref _busy, 1) == 1)
                 return;
 

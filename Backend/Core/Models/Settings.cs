@@ -672,6 +672,16 @@ namespace Segra.Backend.Core.Models
         [JsonPropertyName("lightRecording")]
         public bool LightRecording { get; set; } = true;
 
+        // Records the screen with Windows Graphics Capture instead of DXGI duplication, which loses the
+        // screen each time a protected video starts or stops and can blank the monitors
+        // Windows 10 draws a yellow border around a screen captured this way
+        [JsonPropertyName("modernScreenCapture")]
+        public bool ModernScreenCapture { get; set; } = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
+        // Off: the app still checks, but only tells the user about a new version
+        [JsonPropertyName("autoInstallUpdates")]
+        public bool AutoInstallUpdates { get; set; } = false;
+
         // How saved replays are named, see ReplayNaming.FormatName for the placeholders
         [JsonPropertyName("replayNameTemplate")]
         public string ReplayNameTemplate { get; set; } = Shared.ReplayNaming.DefaultTemplate;

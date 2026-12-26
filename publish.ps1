@@ -55,10 +55,18 @@ if (-not (Test-Path (Join-Path $work '.git'))) {
     if ($exists) { gh repo clone $repo $work } else { git init -q -b main $work }
     if ($LASTEXITCODE -ne 0) { Stop-Here 'Could not prepare the upload folder.' }
 }
+if ($exists) {
+    # Start from what is on GitHub, which may have edits made on the website
+    git -C $work fetch -q origin main
+    if ($LASTEXITCODE -ne 0) { Stop-Here 'Could not reach GitHub.' }
+    git -C $work reset -q --hard origin/main
+}
 
 # Segra's own release files, and what only matters on this PC, stay out
 $skipFolders = @('node_modules', 'bin', 'obj', 'publish', 'output', 'dist', '.git', '_backups', '.signpath', 'packaging', '.husky', 'Obs', 'wwwroot')
 $skipFiles = @('create-prerelease.yml', 'create-release.yml', 'next-prerelease-version.ps1', 'wait-signpath.ps1', 'OUR-CHANGES.patch', 'SHARE.cmd', 'share.ps1', 'FRIEND-README.txt', 'build-flatpak.sh', 'build-local.sh', 'CONTRIBUTING.md')
+# The menu card is edited on GitHub once it is there
+if (Test-Path (Join-Path $work 'promo.json')) { $skipFiles += 'promo.json' }
 robocopy.exe $PSScriptRoot $work /MIR /XD $skipFolders /XF $skipFiles /R:2 /W:1 /NJH /NJS /NDL /NFL /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Stop-Here 'Some files could not be copied. Is OneDrive still syncing them?' }
 
@@ -70,7 +78,8 @@ git config core.autocrlf false
 git config core.safecrlf false
 git add -A
 git diff --cached --quiet
-if ($LASTEXITCODE -ne 0) {
+$changed = $LASTEXITCODE -ne 0
+if ($changed) {
     $note = 'First release'
     if ($exists) {
         $note = Read-Host 'What changed? (shown to everyone who gets the update)'
@@ -87,15 +96,32 @@ if ($exists) { git push -u origin main }
 else { gh repo create $repoName --public --source . --remote origin --push --description 'Saves the last 30 seconds of your game with one key' }
 if ($LASTEXITCODE -ne 0) { Stop-Here 'The upload failed. Send over the lines above.' }
 
+# The website in the docs folder. GitHub hosts it for free and updates it after every upload.
+$site = 'https://unshadowplay.com/'
+gh api "repos/$repo/pages" 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    gh api -X POST "repos/$repo/pages" -f 'source[branch]=main' -f 'source[path]=/docs' 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { gh repo edit $repo --homepage $site 2>&1 | Out-Null }
+}
+if ($LASTEXITCODE -eq 0) { Write-Host "Your website: $site  (the first time, give it a few minutes)" -ForegroundColor Green }
+else { Write-Host "The website could not be turned on. Do it at https://github.com/$repo/settings/pages - branch main, folder /docs." -ForegroundColor Yellow }
+
 $commit = git rev-parse HEAD
 $link = "https://github.com/$repo/releases/latest/download/UnShadowPlay-win-Setup.exe"
-Write-Host 'GitHub is building the installer. You can close this window, it keeps going without it.' -ForegroundColor Cyan
-Write-Host "Watch it here: https://github.com/$repo/actions"
+if ($changed) {
+    Write-Host 'GitHub is building the installer. You can close this window, it keeps going without it.' -ForegroundColor Cyan
+    Write-Host "Watch it here: https://github.com/$repo/actions"
+}
 
 $run = $null
-for ($i = 0; $i -lt 24 -and -not $run; $i++) {
+$tries = if ($changed) { 24 } else { 1 }
+for ($i = 0; $i -lt $tries -and -not $run; $i++) {
     Start-Sleep -Seconds 5
     $run = gh run list --repo $repo --workflow release.yml --commit $commit --limit 1 --json databaseId --jq '.[].databaseId'
+}
+if (-not $run -and -not $changed) {
+    Write-Host 'Nothing changed since the last version, so there is nothing to publish.' -ForegroundColor Yellow
+    exit 0
 }
 if (-not $run) { Stop-Here 'The build did not start. Look at the page above.' }
 

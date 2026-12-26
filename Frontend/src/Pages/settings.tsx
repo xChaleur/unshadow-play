@@ -13,7 +13,7 @@ import {
 } from '../Models/types';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import { formatBufferLength } from '../Utils/ContentFormat';
-import { getRequestedSettingsSection } from '../Utils/SettingsNavigation';
+import { getRequestedSettingsSection, showSettingsSection } from '../Utils/SettingsNavigation';
 import ConfirmationModal from '../Components/ConfirmationModal';
 import DropdownSelect, { DropdownItem } from '../Components/DropdownSelect';
 import RangeSlider from '../Components/RangeSlider';
@@ -22,6 +22,8 @@ import HevcExtensionWarning, { isHevcEncoder } from '../Components/HevcExtension
 import HotkeysSection from '../Components/Settings/HotkeysSection';
 import PendingRecordingSettingsBanner from '../Components/Settings/PendingRecordingSettingsBanner';
 import ReplayNameSetting from '../Components/Settings/ReplayNameSetting';
+import UpdateRow from '../Components/Settings/UpdateRow';
+import { useUpdate } from '../Context/UpdateContext';
 import { Group, Row, ToggleRow } from '../Components/Settings/Rows';
 
 const LENGTHS = [15, 30, 60, 120, 300, 600];
@@ -53,6 +55,7 @@ function Select({
 
 export default function Settings() {
   const settings = useSettings();
+  const { fromStore } = useUpdate();
   const updateSettings = useSettingsUpdater();
   const appState = useAppState();
   const { openModal, closeModal } = useModal();
@@ -64,9 +67,8 @@ export default function Settings() {
 
   useLayoutEffect(() => {
     const requested = getRequestedSettingsSection();
-    const target = requested ? document.getElementById(requested) : null;
-    if (target) target.scrollIntoView({ block: 'center' });
-    else if (containerRef.current) containerRef.current.scrollTop = scrollTopRef.current;
+    if (!(requested && showSettingsSection(requested)) && containerRef.current)
+      containerRef.current.scrollTop = scrollTopRef.current;
     return () => setScrollPosition('settings', scrollTopRef.current);
   }, [setScrollPosition]);
 
@@ -328,15 +330,22 @@ export default function Settings() {
         <Group title="App">
           <ToggleRow
             title="Start with Windows"
-            help="Opens quietly in the tray when you turn on your PC, so replays are always ready."
+            help="Opens by itself when you turn on your PC, so replays are always ready."
             checked={settings.runOnStartup}
-            onChange={(on) =>
-              updateSettings({
-                runOnStartup: on,
-                startupWindowMode: 'Minimized' as StartupWindowMode,
-              })
-            }
+            onChange={(on) => updateSettings({ runOnStartup: on })}
           />
+          {settings.runOnStartup && (
+            <ToggleRow
+              title="Start minimized"
+              help="Starts in the tray by the clock without opening the window."
+              checked={settings.startupWindowMode === 'Minimized'}
+              onChange={(on) =>
+                updateSettings({
+                  startupWindowMode: (on ? 'Minimized' : 'Normal') as StartupWindowMode,
+                })
+              }
+            />
+          )}
           <ToggleRow
             title="Keep running when I close the window"
             help="The app stays in the tray by the clock and can still save replays. Turn this off to quit it completely instead."
@@ -345,6 +354,15 @@ export default function Settings() {
               updateSettings({ closeButtonAction: (on ? 'Minimize' : 'Exit') as CloseButtonAction })
             }
           />
+          {!fromStore && (
+            <ToggleRow
+              title="Install updates automatically"
+              help="Installs new versions while you're not playing. When this is off, the app tells you about a new version and you choose when to install it."
+              checked={settings.autoInstallUpdates}
+              onChange={(on) => updateSettings({ autoInstallUpdates: on })}
+            />
+          )}
+          <UpdateRow />
         </Group>
 
         <button
@@ -372,6 +390,12 @@ export default function Settings() {
                 help="Uses the fastest way to make the video, so your game keeps more of your graphics card. Turn it off for slightly cleaner video in fast action."
                 checked={settings.lightRecording}
                 onChange={(on) => updateSettings({ lightRecording: on })}
+              />
+              <ToggleRow
+                title="Newer screen recording"
+                help="Keeps your screens from going black for a second when Netflix or Spotify starts. On Windows 10 it shows a yellow border around your screen. If your clips come out black, turn it off or set your game to borderless windowed."
+                checked={settings.modernScreenCapture}
+                onChange={(on) => updateSettings({ modernScreenCapture: on })}
               />
               {/* Only applies while a game is recorded directly */}
               {settings.autoRecordGames && appState.gpuVendor !== GpuVendor.Intel && (

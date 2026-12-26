@@ -748,6 +748,13 @@ namespace Segra.Backend.Core
                 hasChanges = true;
             }
 
+            if (settings.ModernScreenCapture != updatedSettings.ModernScreenCapture)
+            {
+                Log.Information($"ModernScreenCapture changed from '{settings.ModernScreenCapture}' to '{updatedSettings.ModernScreenCapture}'");
+                settings.ModernScreenCapture = updatedSettings.ModernScreenCapture;
+                hasChanges = true;
+            }
+
             if (settings.ReplayNameTemplate != updatedSettings.ReplayNameTemplate)
             {
                 Log.Information($"ReplayNameTemplate changed from '{settings.ReplayNameTemplate}' to '{updatedSettings.ReplayNameTemplate}'");
@@ -1032,6 +1039,16 @@ namespace Segra.Backend.Core
                 Log.Information($"RunOnStartup changed from '{settings.RunOnStartup}' to '{updatedSettings.RunOnStartup}'");
                 settings.RunOnStartup = updatedSettings.RunOnStartup;
                 hasChanges = true;
+            }
+
+            if (settings.AutoInstallUpdates != updatedSettings.AutoInstallUpdates)
+            {
+                Log.Information($"AutoInstallUpdates changed from '{settings.AutoInstallUpdates}' to '{updatedSettings.AutoInstallUpdates}'");
+                settings.AutoInstallUpdates = updatedSettings.AutoInstallUpdates;
+                hasChanges = true;
+
+                if (settings.AutoInstallUpdates && UpdateService.LatestUpdateInfo == null)
+                    _ = Task.Run(() => UpdateService.UpdateAppIfNecessary(forceCheck: true));
             }
 
             if (settings.StartupWindowMode != updatedSettings.StartupWindowMode)

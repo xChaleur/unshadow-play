@@ -16,6 +16,7 @@ import { useImports } from '../Context/ImportContext';
 import Button from './Button';
 import MergeModal from './MergeModal';
 import EmptyLibraryState from './EmptyLibraryState';
+import SupportButton from './SupportButton';
 import { useDeleteConfirmation } from '../Hooks/useDeleteConfirmation';
 
 // Imports that carried no Segra metadata have no game, so they are only listed under Imported
@@ -583,6 +584,7 @@ export default function ContentPage({
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         </div>
         <div className="flex items-center gap-2">
+          {contentType === 'Buffer' && <SupportButton />}
           <ContentFilters
             games={gameOptions}
             totalCount={contentItems.length}

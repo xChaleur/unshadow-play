@@ -2084,13 +2084,14 @@ namespace Segra.Backend.Recorder
 #if WINDOWS
             int obsMonitorIndex = ToObsMonitorIndex(monitorIndex);
             // DXGI captures exclusive fullscreen but only works when OBS's GPU drives the monitor
-            bool useDxgi = IsMonitorOnObsAdapter(obsMonitorIndex);
+            bool sameGpu = IsMonitorOnObsAdapter(obsMonitorIndex);
+            bool useDxgi = sameGpu && !Settings.Instance.ModernScreenCapture;
             _displaySource = MonitorCapture.FromMonitor(obsMonitorIndex, "display")
                 .SetCaptureMethod(useDxgi ? MonitorCaptureMethod.DesktopDuplication : MonitorCaptureMethod.WindowsGraphicsCapture);
 
             Log.Information(useDxgi
                 ? $"Display capture added for monitor {monitorIndex} using DXGI"
-                : $"Display capture added for monitor {monitorIndex} using WGC (monitor is on another GPU)");
+                : $"Display capture added for monitor {monitorIndex} using WGC ({(sameGpu ? "chosen in settings" : "monitor is on another GPU")})");
 #else
             // Linux: on X11 use OBS's xshm screen capture. The PipeWire desktop-portal source is
             // Wayland-oriented and yields black frames on X11, so only use it when actually on Wayland.
@@ -2826,7 +2827,7 @@ namespace Segra.Backend.Recorder
             return System.Text.Json.JsonSerializer.Serialize(new object?[]
             {
                 s.Resolution, s.FrameRate, s.RateControl, s.Bitrate, s.MinBitrate, s.MaxBitrate, s.CrfValue, s.CqLevel,
-                s.Codec?.InternalEncoderId, s.EnableHdr, s.Stretch4By3, s.ReplayBufferDuration, s.ReplayBufferMaxSize, s.LightRecording,
+                s.Codec?.InternalEncoderId, s.EnableHdr, s.Stretch4By3, s.ReplayBufferDuration, s.ReplayBufferMaxSize, s.LightRecording, s.ModernScreenCapture,
                 s.InputDevices, s.OutputDevices, s.EnableSeparateAudioTracks,
                 s.SelectedDisplay?.DeviceId, s.ContentFolder, AppState.Instance.Displays,
                 s.WebcamEnabled, s.WebcamDeviceId
@@ -4463,7 +4464,7 @@ namespace Segra.Backend.Recorder
 
             throw new Exception("No OBS runtime found");
 #else
-            if (isUpdate)
+            if (isUpdate && !StorePackage.IsPackaged)
             {
                 // We need to reinstall the Segra app to apply the update, because all OBS resources are placed in the app directory
                 Settings.Instance.PendingOBSUpdate = true;
@@ -4473,9 +4474,11 @@ namespace Segra.Backend.Recorder
                 return;
             }
 
-            if (IsOBSInstalled() && !Settings.Instance.PendingOBSUpdate)
+            if (IsOBSInstalled() && (!Settings.Instance.PendingOBSUpdate || StorePackage.IsPackaged))
             {
                 Log.Information("OBS is installed");
+                if (StorePackage.IsPackaged)
+                    return; // the recorder comes with the package and can't be switched
                 // Refresh versions for the UI in the background; don't stall init on this network call.
                 _ = AvailableOBSVersionsAsync();
                 return;

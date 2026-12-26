@@ -1,0 +1,64 @@
+TEXT FOR THE MICROSOFT STORE PAGE
+
+PROPERTIES
+Category: Utilities & tools
+Privacy policy: https://unshadowplay.com/privacy.html
+Website: https://unshadowplay.com
+Support contact: unshadowreplay@gmail.com
+Price: Free
+
+SHORT DESCRIPTION
+Saves the last 30 seconds of your game with one key.
+
+DESCRIPTION
+You hit something great and weren't recording. This app already has it.
+
+UnShadowPlay keeps the last 30 seconds of your game ready. Press one key and it saves them as a video. A popup tells you if it worked, so you don't find out later that nothing was recorded.
+
+Every clip is named after the game with the date and time, and goes in that game's folder.
+
+- Pick your own key. It's F10 until you change it.
+- Keep more or less than 30 seconds.
+- Save with a Stream Deck button.
+- Watch and trim your clips in the app.
+- Keeps recording your game when Netflix or Spotify is open. A protected video on the screen you record comes out black.
+- Records in a lighter way by default, so your graphics card has less to do.
+
+Your clips stay on your PC. There's no account.
+
+It starts with Windows so replays are always ready. You can turn that off in Settings.
+
+If a game doesn't show up in your clips, set it to borderless windowed.
+
+UnShadowPlay is free and open source under the GPLv2 license. It's a modified version of Segra and uses the recorder from OBS Studio. It isn't made by or connected to them, or to any game or graphics card company. The code is at https://github.com/xChaleur/unshadow-play
+
+PRODUCT FEATURES
+Save the last 30 seconds with one key
+A popup tells you if the clip saved
+Clips are named and sorted by game
+Works with a Stream Deck button
+Watch and trim clips in the app
+No account, and clips stay on your PC
+
+SEARCH TERMS
+instant replay
+game clips
+clip recorder
+replay buffer
+game recorder
+gameplay clips
+
+NOTES FOR CERTIFICATION
+UnShadowPlay is a desktop app that keeps the last 30 seconds of the screen in memory and saves them to a video file when the user presses a hotkey.
+
+How to test: open the app and wait until the bottom left says Ready. Press F10, or click Save replay. A "Replay saved" popup shows at the top right, and the video appears on the Replays page. No account or game is needed; without a game it records the desktop.
+
+runFullTrust: this is a Win32 (.NET) desktop app. It needs full trust to record the screen and PC sound, use a global hotkey, and save videos to the folder the user picks.
+
+graphicsCaptureWithoutBorder: the app records the screen while the user plays. Without this, Windows draws a colored border around the whole game. The app says that it's recording: its menu shows Ready, and it has an icon in the tray.
+
+Startup: it uses a startup task, because a replay can only be saved if the app was already running. The user can turn it off in the app's Settings or in Windows.
+
+Tips: the app links to the developer's Ko-fi page in the browser. Tips are voluntary and unlock nothing.
+
+License: GPLv2. Based on Segra (https://github.com/Segergren/Segra) and OBS Studio. Source: https://github.com/xChaleur/unshadow-play

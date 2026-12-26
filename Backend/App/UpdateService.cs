@@ -20,7 +20,7 @@ namespace Segra.Backend.App
         private static readonly string Repository = System.Reflection.Assembly.GetExecutingAssembly()
             .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
             .Cast<System.Reflection.AssemblyMetadataAttribute>()
-            .FirstOrDefault(a => a.Key == "Repository")?.Value ?? "Segergren/Segra";
+            .FirstOrDefault(a => a.Key == "Repository")?.Value ?? "xChaleur/unshadow-play";
 
         // The Segra version this app is based on, for Segra's own services (recorder downloads, game list)
         public static readonly NuGet.Versioning.SemanticVersion SegraVersion = new(2, 0, 3);
@@ -89,6 +89,60 @@ namespace Segra.Backend.App
             }, null, PeriodicUpdateCheckInterval, PeriodicUpdateCheckInterval);
         }
 
+        private static bool _lastCheckFailed;
+
+        /// <summary>The check the user asked for. Unlike the automatic one it always reports a result.</summary>
+        public static async Task CheckNow()
+        {
+            string result;
+            string? newest = null;
+            if (StorePackage.IsPackaged)
+            {
+                result = "current";
+            }
+            else if (IsLocalBuild || !UpdateManager.IsInstalled)
+            {
+                result = "unavailable";
+                newest = await GetNewestVersion();
+            }
+            else
+            {
+                // An update that was found before is downloading or waiting to be installed
+                if (LatestUpdateInfo == null)
+                {
+                    lock (_updateProgressLock)
+                        _currentUpdateProgress = null;
+                    await UpdateAppIfNecessary(forceCheck: true);
+                }
+
+                bool found;
+                lock (_updateProgressLock)
+                    found = _currentUpdateProgress != null;
+                result = _lastCheckFailed ? "failed" : found ? "found" : "current";
+                await SendCurrentUpdateProgressToFrontend();
+            }
+
+            await MessageService.SendFrontendMessage("UpdateCheckResult", new { result, newest });
+        }
+
+        // The newest published version, for copies that can't update themselves. Null when there is none.
+        private static async Task<string?> GetNewestVersion()
+        {
+            try
+            {
+                using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("UnShadowPlay", "1.0"));
+                string json = await client.GetStringAsync($"https://api.github.com/repos/{Repository}/releases/latest");
+                using var release = JsonDocument.Parse(json);
+                return release.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v');
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"Could not read the newest version from GitHub: {ex.Message}");
+                return null;
+            }
+        }
+
         private static object SetCurrentUpdateProgress(string version, int progress, string status, string message)
         {
             var updateProgress = new
@@ -121,11 +175,17 @@ namespace Segra.Backend.App
             }
         }
 
-        public static async Task<bool> UpdateAppIfNecessary(bool forceCheck = false)
+        public static async Task<bool> UpdateAppIfNecessary(bool forceCheck = false, bool download = false)
         {
             if (IsLocalBuild)
             {
                 Log.Information("Skipping update check: local build");
+                return false;
+            }
+
+            if (StorePackage.IsPackaged)
+            {
+                Log.Information("Skipping update check: the Microsoft Store updates this copy");
                 return false;
             }
 
@@ -140,13 +200,16 @@ namespace Segra.Backend.App
             try
             {
                 // Reuse the result if another check finished while we were waiting on the gate.
-                if (_lastUpdateCheckUtc >= waitStartedUtc)
+                if (download && LatestUpdateInfo != null)
+                    return true;
+                if (!download && _lastUpdateCheckUtc >= waitStartedUtc)
                 {
                     Log.Information("Skipping update check: another check completed while waiting for the update lock");
                     return false;
                 }
 
                 Core.Models.AppState.Instance.IsCheckingForUpdates = true;
+                _lastCheckFailed = false;
 
                 // Downgrades are allowed so users on a deleted release move back to the latest published one
                 var updateOptions = new UpdateOptions { AllowVersionDowngrade = true };
@@ -188,6 +251,14 @@ namespace Segra.Backend.App
                     return false;
                 }
 
+                if (!download && !Core.Models.Settings.Instance.AutoInstallUpdates)
+                {
+                    string availableVersion = newVersion.TargetFullRelease.Version.ToString();
+                    Log.Information($"Version {availableVersion} is available, waiting for the user to download it");
+                    await SendUpdateProgressToFrontend(availableVersion, 0, "available", $"Version {availableVersion} is available");
+                    return false;
+                }
+
                 LatestUpdateInfo = newVersion;
 
                 // Fetch latest release notes immediately so the UI has fresh data while showing the update
@@ -224,6 +295,15 @@ namespace Segra.Backend.App
             {
                 Log.Error(ex, "Error during update check/installation");
                 Core.Models.AppState.Instance.IsCheckingForUpdates = false;
+                _lastCheckFailed = true;
+
+                // Forget a download that broke off, so the next check tries it again
+                if (LatestUpdateInfo != null)
+                {
+                    string failedVersion = LatestUpdateInfo.TargetFullRelease.Version.ToString();
+                    LatestUpdateInfo = null;
+                    await SendUpdateProgressToFrontend(failedVersion, 0, "error", "The update could not be downloaded");
+                }
                 return false;
             }
             finally
@@ -240,12 +320,15 @@ namespace Segra.Backend.App
             _autoInstallTimer = new System.Threading.Timer(_ => TryAutoInstallUpdate(), null, TimeSpan.Zero, AutoInstallPollInterval);
         }
 
-        // Idle means nothing is recording and the window is closed, so the restart is invisible to the user.
+        // A restart empties the replay buffer, so wait until no game was in use for this long
+        private static readonly TimeSpan NoGameBeforeInstall = TimeSpan.FromMinutes(10);
+
+        // Idle means no game, nothing is recording and the window is closed, so the restart is invisible to the user.
         private static void TryAutoInstallUpdate()
         {
             try
             {
-                if (LatestUpdateInfo == null)
+                if (LatestUpdateInfo == null || !Core.Models.Settings.Instance.AutoInstallUpdates)
                     return;
 
                 bool idle = Core.Models.AppState.Instance.Recording == null
@@ -253,7 +336,8 @@ namespace Segra.Backend.App
                     && Program.Window == null
                     && Core.Models.AppState.Instance.HasLoadedObs
                     && !BackgroundWork.IsBusy
-                    && !MigrationService.IsRunning;
+                    && !MigrationService.IsRunning
+                    && !Games.GameDetectionService.IsGameInUse(NoGameBeforeInstall);
                 if (!idle)
                     return;
 

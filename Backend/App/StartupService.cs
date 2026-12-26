@@ -7,6 +7,12 @@ namespace Segra.Backend.App
     {
         public static void SetStartupStatus(bool enable)
         {
+            if (StorePackage.IsPackaged)
+            {
+                StorePackage.SetStartupStatus(enable);
+                return;
+            }
+
             try
             {
                 string? exePath = Environment.ProcessPath; // the exe is renamed after building
@@ -48,6 +54,9 @@ namespace Segra.Backend.App
 
         public static bool GetStartupStatus()
         {
+            if (StorePackage.IsPackaged)
+                return StorePackage.GetStartupStatus();
+
             try
             {
                 string linkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "UnShadow Play.lnk");

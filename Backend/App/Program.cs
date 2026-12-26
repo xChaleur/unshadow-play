@@ -1249,6 +1249,10 @@ namespace Segra.Backend.App
         // Check if the application was launched from startup
         private static bool IsLaunchedFromStartup()
         {
+#if WINDOWS
+            if (StorePackage.WasOpenedByStartupTask())
+                return true;
+#endif
             return Environment.GetCommandLineArgs().Contains("--from-startup");
         }
 

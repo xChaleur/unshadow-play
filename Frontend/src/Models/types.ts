@@ -390,6 +390,8 @@ export interface Settings {
   replayBufferDuration: number; // in seconds
   replayBufferMaxSize: number; // in MB
   alwaysOnReplayBuffer: boolean; // Keep a display replay buffer running while nothing records
+  autoInstallUpdates: boolean; // Off: the app only tells the user about a new version
+  modernScreenCapture: boolean; // Windows Graphics Capture instead of DXGI for the screen
   lightRecording: boolean; // Fast encoder settings, so the game keeps more of the GPU
   replayNameTemplate: string; // Placeholders are in Utils/ReplayNames.ts
   clearReplayBufferAfterSave: boolean; // Restart the buffer after a save so saves never overlap
@@ -506,6 +508,8 @@ export const initialSettings: Settings = {
   replayBufferDuration: 30,
   replayBufferMaxSize: 1000,
   alwaysOnReplayBuffer: false,
+  autoInstallUpdates: false,
+  modernScreenCapture: true,
   lightRecording: true,
   replayNameTemplate: '{game} {date} {time}',
   clearReplayBufferAfterSave: true,

@@ -13,15 +13,26 @@ import { sendMessageToBackend } from '../Utils/MessageUtils';
 export interface UpdateProgress {
   version: string;
   progress: number;
-  status: 'downloading' | 'downloaded' | 'ready' | 'error';
+  status: 'available' | 'downloading' | 'downloaded' | 'ready' | 'error';
   message: string;
 }
 
+// "unavailable" means this copy wasn't installed, so it can't update itself
+export type UpdateCheckResult = 'found' | 'current' | 'failed' | 'unavailable';
+
 interface UpdateContextType {
   updateInfo: UpdateProgress | null;
+  // The answer to the last check the user asked for
+  checkResult: UpdateCheckResult | 'checking' | null;
+  // The newest version on GitHub, for copies that can't update themselves
+  newestVersion: string | null;
+  downloadUpdate: () => void;
+  installUpdate: () => void;
   releaseNotes: ReleaseNote[];
   // False on Linux (Flatpak); defaults to true until the backend's AppVersion message arrives.
   canSelfUpdate: boolean;
+  // True for the copy from the Microsoft Store, which the Store updates
+  fromStore: boolean;
   openReleaseNotesModal: (filterVersion?: string | null) => void;
   clearUpdateInfo: () => void;
   checkForUpdates: () => void;
@@ -31,8 +42,11 @@ const UpdateContext = createContext<UpdateContextType | undefined>(undefined);
 
 export function UpdateProvider({ children }: { children: ReactNode }) {
   const [updateInfo, setUpdateInfo] = useState<UpdateProgress | null>(null);
+  const [checkResult, setCheckResult] = useState<UpdateContextType['checkResult']>(null);
+  const [newestVersion, setNewestVersion] = useState<string | null>(null);
   const [releaseNotes, setReleaseNotes] = useState<ReleaseNote[]>([]);
   const [canSelfUpdate, setCanSelfUpdate] = useState<boolean>(true);
+  const [fromStore, setFromStore] = useState(false);
   const { openModal, closeModal } = useModal();
   const versionCheckHandled = useRef(false);
   const showReleaseNotes = false as boolean; // these are the original app’s notes
@@ -74,12 +88,21 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
 
       if (isUpdateProgressMessage(message)) {
         setUpdateInfo(message.content);
+        setCheckResult((result) => (result === 'failed' ? null : result));
+      }
+
+      if (message.method === 'UpdateCheckResult') {
+        setCheckResult(message.content.result);
+        setNewestVersion(message.content.newest ?? null);
+        if (message.content.result === 'current') setUpdateInfo(null);
       }
 
       if (message.method === 'AppVersion' && message.content) {
         if (typeof message.content.canSelfUpdate === 'boolean') {
           setCanSelfUpdate(message.content.canSelfUpdate);
         }
+
+        setFromStore(message.content.fromStore === true);
 
         // Open "What's New" when the version changed since the last run. Compared against a
         // persisted record, not __APP_VERSION__: unstamped builds never match the backend.
@@ -127,7 +150,16 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
   };
 
   const checkForUpdates = () => {
+    setCheckResult('checking');
     sendMessageToBackend('CheckForUpdates');
+  };
+
+  const downloadUpdate = () => {
+    sendMessageToBackend('DownloadUpdate');
+  };
+
+  const installUpdate = () => {
+    sendMessageToBackend('ApplyUpdate');
   };
 
   const openReleaseNotesModal = (filterVersion: string | null = __APP_VERSION__) => {
@@ -140,8 +172,13 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
     <UpdateContext.Provider
       value={{
         updateInfo,
+        checkResult,
+        newestVersion,
+        downloadUpdate,
+        installUpdate,
         releaseNotes,
         canSelfUpdate,
+        fromStore,
         openReleaseNotesModal,
         clearUpdateInfo,
         checkForUpdates,

@@ -1,13 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import pkg from './package.json' with { type: 'json' };
 import tailwindcss from '@tailwindcss/vite';
 
 // Packaged builds pass the real release version via SEGRA_VERSION so the frontend's __APP_VERSION__
 // matches the backend's packaged version (used for "What's New" release-note gating). A bare local
-// build has no SEGRA_VERSION and falls back to package.json ("Developer Preview").
+// build has no SEGRA_VERSION and falls back to "Developer Preview".
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-const version = env?.SEGRA_VERSION || pkg.version;
+const version = env?.SEGRA_VERSION || 'Developer Preview';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -23,7 +22,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __REPO_URL__: JSON.stringify(
-      `https://github.com/${env?.GITHUB_REPOSITORY ?? 'Segergren/Segra'}`,
+      `https://github.com/${env?.GITHUB_REPOSITORY ?? 'xChaleur/unshadow-play'}`,
     ),
   },
   build: {

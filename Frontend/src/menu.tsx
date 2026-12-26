@@ -10,7 +10,9 @@ import ContentMigrationCard from './Components/ContentMigrationCard';
 import ClippingCard from './Components/ClippingCard';
 import UnavailableDeviceCard from './Components/UnavailableDeviceCard';
 import StatusCardStack, { StatusCard } from './Components/StatusCardStack';
+import PromoCard from './Components/PromoCard';
 import ReplayStatus from './Components/ReplayStatus';
+import UpdateReady from './Components/UpdateReady';
 import Logo from './Components/Logo';
 import { Clapperboard, History, LucideIcon, Settings } from 'lucide-react';
 
@@ -118,8 +120,11 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
         </div>
       )}
 
+      <PromoCard />
+      <UpdateReady />
+
       <div className="border-t border-base-400 px-5 py-5">
-        <ReplayStatus />
+        <ReplayStatus onOpenSettings={() => onSelectMenu('Settings')} />
       </div>
     </div>
   );

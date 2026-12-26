@@ -9,7 +9,7 @@ Saves the last 30 seconds of your game when you press F10.
 3. The first start downloads the recorder. Wait until the bottom left says **Ready**.
 4. Play something and press **F10** after a good moment. A popup at the top right says when it's saved.
 
-It starts with Windows and updates itself. You can turn off starting with Windows in Settings.
+It starts with Windows and tells you when there is a new version. You can change both in Settings, or let it install updates by itself.
 
 ## Good to know
 

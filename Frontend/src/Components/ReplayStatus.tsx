@@ -5,12 +5,13 @@ import { useAppState } from '../Context/AppStateContext';
 import { useSettings, useSettingsUpdater } from '../Context/SettingsContext';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import { formatBufferLength } from '../Utils/ContentFormat';
+import { requestSettingsSection, showSettingsSection } from '../Utils/SettingsNavigation';
 import { getKeyName } from './Settings/HotkeysSection';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
 // Shows whether a replay can be saved right now, and saves one
-export default function ReplayStatus() {
+export default function ReplayStatus({ onOpenSettings }: { onOpenSettings: () => void }) {
   const settings = useSettings();
   const updateSettings = useSettingsUpdater();
   const { alwaysOnBufferActive, recording, hasLoadedObs } = useAppState();
@@ -38,6 +39,12 @@ export default function ReplayStatus() {
     const timer = setTimeout(() => setSaveState('idle'), saveState === 'saved' ? 2000 : 15000);
     return () => clearTimeout(timer);
   }, [saveState]);
+
+  const changeHotkey = () => {
+    if (showSettingsSection('hotkey', 'smooth')) return;
+    requestSettingsSection('hotkey');
+    onOpenSettings();
+  };
 
   if (!hasLoadedObs) {
     return (
@@ -81,6 +88,15 @@ export default function ReplayStatus() {
           </>
         ) : (
           `Keeping the last ${length}. Your save hotkey is off.`
+        )}{' '}
+        {isRunning && (
+          <button
+            className="text-primary cursor-pointer hover:underline"
+            aria-label="Change the save hotkey"
+            onClick={changeHotkey}
+          >
+            {hotkey ? 'Change' : 'Set one'}
+          </button>
         )}
       </p>
       <button

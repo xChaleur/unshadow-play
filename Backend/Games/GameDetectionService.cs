@@ -509,7 +509,7 @@ namespace Segra.Backend.Games
         /// The game in the focused window, or else the last one focused within the given time.
         /// Works with automatic recording turned off. Null when there is none.
         /// </summary>
-        public static (string Name, string ExePath)? GetGameBeingPlayed(TimeSpan within)
+        public static (string Name, string ExePath)? GetGameBeingPlayed(TimeSpan within, bool log = true)
         {
 #if WINDOWS
             try
@@ -528,11 +528,11 @@ namespace Segra.Backend.Games
                     string name = GameUtils.IsGameExePath(exePath) || string.IsNullOrWhiteSpace(setting?.Name)
                         ? ExtractGameName(exePath)
                         : setting.Name;
-                    Log.Information($"[ReplayName] Saving replay as {name}, Path: {exePath}");
+                    if (log) Log.Information($"[ReplayName] Saving replay as {name}, Path: {exePath}");
                     return (name, exePath);
                 }
 
-                Log.Information($"[ReplayName] No game focused, last program: {focused}");
+                if (log) Log.Information($"[ReplayName] No game focused, last program: {focused}");
             }
             catch (Exception ex)
             {
@@ -541,6 +541,25 @@ namespace Segra.Backend.Games
 #endif
             return null;
         }
+
+        /// <summary>
+        /// Whether a game was in use within the given time. Any full screen program counts too,
+        /// because it may be a game that isn't recognized.
+        /// </summary>
+        public static bool IsGameInUse(TimeSpan within)
+        {
+#if WINDOWS
+            const int fullScreenApp = 2, fullScreenGame = 3, presentation = 4;
+            if (SHQueryUserNotificationState(out int state) == 0 && state is fullScreenApp or fullScreenGame or presentation)
+                return true;
+#endif
+            return GetGameBeingPlayed(within, log: false) != null;
+        }
+
+#if WINDOWS
+        [DllImport("shell32.dll")]
+        private static extern int SHQueryUserNotificationState(out int state);
+#endif
 
         // Starts a game recording for the focused window if it is a game, so a manual start gets the game's integrations.
         public static bool TryStartForegroundGameRecording()
