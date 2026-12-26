@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UnShadow Play</title>
+<meta name="claude:search" content="Website for UnShadow Play, a free Windows app that saves the last 30 seconds of a game when you press one key or a Stream Deck button. Visitors press a big Clip key to see a clip rewind and a replay get saved, look at the app, follow a Stream Deck setup, and download it. Bright green and white with a large keyboard key.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A free Windows app that saves the last 30 seconds of your game when you press one key. Every clip is named and put in that game's folder.">
+<meta property="og:title" content="UnShadow Play">
+<meta property="og:description" content="Press one key and keep the last 30 seconds of your game. Free for Windows.">
+<meta property="og:image" content="https://unshadowplay.com/share.jpg">
+<link rel="canonical" href="https://unshadowplay.com/">
+<meta property="og:url" content="https://unshadowplay.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4ade80">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light dark;--g:#4ade80;--deep:#072312;--bg:light-dark(#fff,#0a1a10);--ink:light-dark(#072312,#eafbf0);--soft:light-dark(#46594d,#a5bcae);--line:light-dark(#cfe3d6,#234231);--tint:light-dark(#e6f9ed,#10291a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-stretch:120%;font-weight:800;line-height:1.04;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,50px)}h3{font-size:20px;font-weight:700;line-height:1.25;margin:0 0 6px}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}img,video{display:block;max-width:100%}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:700 18px/1.2 Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#0d3b1f}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:var(--deep);padding-bottom:clamp(56px,7vw,96px)}
+.top{display:flex;align-items:center;gap:22px;padding-block:18px;font-weight:600}
+.top .name{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:18px;text-decoration:none}
+.top img{width:36px;height:36px}.top a:not(.name){min-height:44px;display:flex;align-items:center;text-decoration:none}.top a:hover{text-decoration:underline}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,60px);align-items:center;padding-top:clamp(16px,3vw,44px)}
+h1{font-size:clamp(38px,5vw,64px)}
+.stage .lead{font-size:19px;margin:20px 0 28px;max-width:40ch}
+.dl{display:flex;flex-wrap:wrap;gap:12px}.phone .dl{margin-top:20px}.dl .btn{padding:8px 20px;min-height:62px}.dl small{display:block;margin:2px 0 0;padding:0;border:0;font-size:15px;font-weight:500;line-height:1.3}
+.store{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:6px 18px;border:2px dashed var(--deep);border-radius:12px;font-size:15px;line-height:1.3}.store b{font-size:16px}
+@media(min-width:481px) and (max-width:1300px){.dl{gap:10px}.dl .btn{padding:8px 15px;font-size:17px}.dl small,.store{font-size:14px}.store{padding:6px 13px}}
+@media(max-width:1190px) and (min-width:481px){.stage .dl{display:grid;grid-template-columns:minmax(0,270px)}.stage .dl .btn{justify-content:flex-start}}
+@media(max-width:480px){.store{width:100%;align-items:center}}
+.fine{font-size:15px;margin-top:14px}
+.demo{position:relative;padding-bottom:clamp(56px,9vw,104px)}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border:clamp(6px,.9vw,11px) solid var(--deep);border-radius:clamp(12px,1.6vw,20px);overflow:hidden}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#rew{opacity:0}.going #rew{opacity:1}
+.screen svg{position:absolute;inset:0;margin:auto;width:24%;opacity:0;filter:drop-shadow(0 2px 14px #000a)}
+.going svg{opacity:1;animation:back 1.1s cubic-bezier(.5,0,.2,1)}@keyframes back{to{transform:rotate(-540deg)}}
+.pop{position:absolute;top:5%;right:3%;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border-radius:9px;background:#18181b;color:#fafafa;transform:translateX(115%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.pop.on{transform:none;visibility:visible;transition-delay:0s}
+.pop i{width:32px;height:32px;border-radius:50%;background:#1f4630;display:grid;place-items:center}.pop i::after{content:"";width:12px;height:6px;border:solid var(--g);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.pop b{display:block;font-size:15px;line-height:1.3}.pop span{font-size:13px;color:#b4b4bd}
+#key{position:absolute;left:clamp(14px,4%,44px);bottom:0;width:clamp(118px,25%,176px);aspect-ratio:1;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#key::before{content:"";position:absolute;inset:8% 0 0;border-radius:24px;background:#8fa598;box-shadow:0 0 0 7px var(--deep)}
+#key span{letter-spacing:-.02em;position:absolute;inset:0 0 11%;display:grid;place-items:center;border-radius:24px;background:#fff;color:var(--deep);font:800 clamp(34px,4.4vw,50px)/1 Archivo,Arial,sans-serif;font-stretch:115%;transition:transform .09s}
+#key:hover span{transform:translateY(-3px)}#key:active span,#key.down span{transform:translateY(9%)}
+#key:focus-visible{outline:4px solid var(--deep);outline-offset:12px}
+.out{position:absolute;left:calc(clamp(118px,25%,176px) + clamp(38px,8%,84px));right:0;bottom:clamp(2px,1vw,14px);min-height:52px;font-size:16px;line-height:1.35}
+.out b{display:block;overflow-wrap:anywhere}
+.phone{display:none}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.top a.x{display:none}}
+@media(max-width:620px){.demo{padding-bottom:126px}#key{bottom:42px}.out{top:calc(100% - 116px);bottom:auto}}
+@media(max-width:480px){.pop{padding:7px 14px 7px 8px;gap:8px}.pop i{width:24px;height:24px}.pop b{font-size:13px}.top{gap:14px}.btn{width:100%}}
+</style>
+<header class="hero">
+  <nav class="w top" aria-label="Main">
+    <a class="name" href="#top" id="top"><img src="icon.png" alt="" width="36" height="36">UnShadow Play</a>
+    <a class="x" href="#drm">Why this one</a>
+    <a class="x" href="#app">The app</a>
+    <a class="x" href="#streamdeck">Stream Deck</a>
+    <a class="x" href="#install">Install</a>
+    <a class="x" href="#questions">Questions</a>
+    <a href="https://github.com/xChaleur/unshadow-play">GitHub</a>
+  </nav>
+  <div class="w stage">
+    <div>
+      <h1>Press one key. Keep the last 30 seconds.</h1>
+      <p class="lead">You hit something great and weren't recording. This app already has it. Your key or your Stream Deck saves it, and a popup tells you it worked.</p>
+      <div class="pc">
+        <div class="dl"><a class="btn" href="https://github.com/xChaleur/unshadow-play/releases/latest/download/UnShadowPlay-win-Setup.exe"><span>Download from GitHub<small>Most recent version</small></span></a><p class="store"><b>Microsoft Store</b>Most stable, coming soon</p></div>
+        <p class="fine">Free, 85 MB. Windows 10 or 11, 64-bit. No account.</p>
+      </div>
+      <div class="phone">
+        <button class="btn" id="send" type="button">Send this page to my PC</button>
+        <p class="fine" id="sent" role="status">It's a Windows app, so open this page on your PC to install it.</p>
+        <div class="dl"><p class="store"><b>Microsoft Store</b>Most stable, coming soon</p></div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="screen" id="screen">
+        <video id="play" src="play.mp4" poster="poster.jpg" muted loop playsinline preload="auto" aria-label="A Valorant round with four kills"></video>
+        <video id="rew" src="rewind.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+        <svg viewBox="0 0 100 100" fill="none" stroke="#4ade80" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 22a36 36 0 1 1-12 34M27 6v18h18"/></svg>
+        <div class="pop" id="pop"><i></i><div><b>Replay saved</b><span>Valorant</span></div></div>
+      </div>
+      <button id="key" type="button" aria-label="Clip: press to try it"><span>Clip</span></button>
+      <p class="out" id="out" role="status"><b>Go on, press it.</b>In the app you pick your own key.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+section{padding-block:clamp(60px,8vw,112px)}
+.jab{background:var(--deep);color:#eafbf0}
+.jab .w{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:center}
+.jab h2{font-size:clamp(34px,5.4vw,66px)}.jab .say{font-size:19px;margin-top:20px;max-width:48ch}
+.desk{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:end}
+.desk figure{margin:0}.desk div{position:relative;overflow:hidden;aspect-ratio:16/10;border:6px solid #1b4a2f;border-radius:10px;background:#000}
+.desk img{width:100%;height:100%;object-fit:cover}
+.desk .show{background:radial-gradient(circle at 68% 38%,#f3c67a 0 13%,transparent 14%),linear-gradient(#5b2a5e,#b4485a 58%,#24122c 59%)}
+.desk .show::after{content:"";position:absolute;left:8%;right:8%;bottom:11%;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff 38%,#fff5 38%)}
+.desk .pop{position:absolute;background:#18181b;border-radius:6px;transform:none;visibility:visible;padding:5px 11px 5px 6px;gap:7px;border:0;aspect-ratio:auto;top:6%;overflow:visible}
+.desk .pop i{width:20px;height:20px}.desk .pop i::after{width:8px;height:4px;border-width:0 0 2px 2px}.desk .pop b{font-size:12px}.desk .pop div{position:static;border:0;aspect-ratio:auto;background:none}
+.desk figcaption{margin-top:9px;font-size:14px;color:#b9d6c4}
+.wont{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(22px,4vw,56px)}
+.wont li{border-top:2px solid var(--g);padding-top:16px}.wont p{color:#c4dccd}
+@media(max-width:860px){.jab .w,.wont{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="jab" id="drm">
+  <div class="w">
+    <div>
+      <h2>Netflix is open.<br>Your clip still saves.</h2>
+      <p class="say">Other clipping software can switch itself off because you had Netflix or Spotify open. They block recording (it's called DRM), and your game clip gets lost with it. This app keeps recording your game.</p>
+    </div>
+    <div class="desk" aria-hidden="true">
+      <figure><div><img src="poster.jpg" alt=""><div class="pop"><i></i><b>Replay saved</b></div></div><figcaption>Your game</figcaption></figure>
+      <figure><div class="show"></div><figcaption>Your show</figcaption></figure>
+    </div>
+    <ul class="wont">
+      <li><h3>DRM doesn't shut it off</h3><p>Leave your show or your music on. If a protected video is on the screen you record, the video comes out black, but your replay keeps going.</p></li>
+      <li><h3>No record button to give up on you</h3><p>There's nothing to start and nothing to check. It's already running when your game opens.</p></li>
+      <li><h3>It tells you either way</h3><p>Press the key and you get a popup. If something went wrong, the popup says so right then, not three hours later.</p></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.app .w{display:grid;gap:clamp(28px,4vw,52px)}
+.app header{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(28px,4vw,60px);align-items:end}
+.shot{border-radius:14px;width:100%;height:auto}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(20px,3vw,40px);margin:0;padding:0;list-style:none}
+.files h3{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.files h3::before{content:"";width:24px;height:17px;background:var(--g);border-radius:2px 3px 3px 3px;clip-path:polygon(0 0,42% 0,52% 18%,100% 18%,100% 100%,0 100%)}
+.files span{display:block;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cap{font-size:14px;color:var(--soft);margin-top:12px}
+@media(max-width:860px){.app header,.files{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="app" id="app">
+  <div class="w">
+    <header>
+      <h2>Every clip is already named and put away</h2>
+      <p>The app sees which game you're playing, names the clip after it and saves it in that game's folder. You can change the name pattern and the folder.</p>
+    </header>
+    <div>
+      <ul class="files">
+        <li><h3>Overwatch 2</h3><span>Overwatch 2026-12-25 04-06-36.mp4</span><span>Overwatch 2026-12-24 22-41-09.mp4</span></li>
+        <li><h3>Valorant</h3><span>Valorant 2026-12-25 21-14-08.mp4</span><span>Valorant 2026-12-25 20-07-52.mp4</span></li>
+        <li><h3>Deadlock</h3><span>Deadlock 2026-12-23 19-30-17.mp4</span><span>Deadlock 2026-12-21 23-02-44.mp4</span></li>
+      </ul>
+      <p class="cap">Example files.</p>
+    </div>
+    <div>
+      <img class="shot" src="app.webp" width="1920" height="1152" loading="lazy" alt="The Replays page: six Valorant clips with thumbnails, dates and sizes, and a menu that says Ready, press F10 to save the last 30 seconds">
+      <p class="cap">The Replays page, with sample clips. You can watch and trim a clip here too.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.set{background:var(--tint)}
+.set .w{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:center}
+.set dl{margin:28px 0 0;display:grid;gap:20px}.set dt{font-weight:700;font-size:19px}.set dd{margin:2px 0 0;color:var(--soft);max-width:50ch}
+@media(max-width:860px){.set .w{grid-template-columns:minmax(0,1fr)}.set .shot{order:2}}
+</style>
+<section class="set">
+  <div class="w">
+    <img class="shot" src="settings.webp" width="1600" height="1400" loading="lazy" alt="Settings: keep replays ready, save hotkey F10, replay length 30 seconds, screen to record, quality and microphone">
+    <div>
+      <h2>Settings you can read</h2>
+      <dl>
+        <div><dt>Your key, your length</dt><dd>Pick the key you want. It's F10 until you change it. Keep more or less than 30 seconds.</dd></div>
+        <div><dt>Go easy on my game</dt><dd>On by default. It records in a lighter way, so your graphics card has less to do.</dd></div>
+        <div><dt>Mic on or off</dt><dd>Your voice is in the replay unless you turn the microphone off.</dd></div>
+        <div><dt>Works from a Stream Deck</dt><dd>One button saves your clip. <a href="#streamdeck">Here's how to set it up</a>.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+.sd{background:var(--deep);color:#eafbf0}
+.sd .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,5vw,76px);align-items:start}
+.sd h2+p{font-size:19px;margin-top:18px}
+.deck{position:relative;margin-top:clamp(28px,4vw,44px);padding:7% 6%;border-radius:26px;background:#101a14;border:2px solid #2c5a3f;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3.4%;row-gap:12px}
+.deck i,.deck button{aspect-ratio:1;border-radius:18%;border:0;padding:0;background:#1d2b23}
+.deck button{background:var(--g);color:var(--deep);font:800 clamp(14px,1.7vw,21px)/1 Archivo,Arial,sans-serif;font-stretch:112%;cursor:pointer;box-shadow:0 0 0 3px #eafbf0;transition:transform .09s}
+.deck button:hover{background:#86f0ac}.deck button:active{transform:scale(.92)}
+.deck .pop{top:-22px;right:-8px}.deck .pop:not(.on){transform:translateY(-12px);opacity:0}.deck .pop{transition:transform .25s,opacity .25s,visibility 0s .25s}.deck .pop.on{opacity:1}
+.deck .pop i{aspect-ratio:auto;border-radius:50%;background:#1f4630}
+.how{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.how li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 18px}
+.how li::before{content:counter(s);grid-row:1/9;display:grid;place-items:center;width:50px;height:47px;border-radius:11px;background:var(--g);box-shadow:0 6px 0 #1f9d50;color:var(--deep);font-weight:800;font-size:22px}
+.how p{color:#c4dccd;grid-column:2}.how h3{grid-column:2}
+.path{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.path code{flex:1 1 260px;padding:12px 14px;border-radius:9px;background:#0f3820;font:15px/1.45 Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.path button{min-height:46px;padding:0 20px;border:0;border-radius:9px;background:var(--g);color:var(--deep);font:700 16px Archivo,Arial,sans-serif;cursor:pointer}
+.face{display:flex;gap:14px;align-items:center;margin-top:12px;grid-column:2}.face img{width:60px;height:60px;border-radius:12px}
+@media(max-width:860px){.sd .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sd" id="streamdeck">
+  <div class="w">
+    <div>
+      <h2>Works with your Stream Deck</h2>
+      <p>One button saves the clip. It doesn't press a hotkey for you, it tells the app directly, so it won't clash with a key your game already uses.</p>
+      <div class="deck" id="deck"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><button type="button" id="deckclip" aria-label="Clip: press to try the Stream Deck button">Clip</button><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="pop" id="deckpop" role="status"></div></div>
+    </div>
+    <ol class="how">
+      <li><h3>Install the app and leave it running</h3><p>Closing the window is fine. It stays by the clock.</p></li>
+      <li><h3>Add an Open button</h3><p>In the Stream Deck software, find <b>System</b> in the list on the right and drag <b>Open</b> onto an empty button.</p></li>
+      <li><h3>Point it at Save Replay</h3><p>Click the file icon next to App / File. Paste this into the File name box and choose Open.</p>
+        <div class="path"><code id="sdpath">%LocalAppData%\UnShadowPlay\current\Save Replay.exe</code><button type="button" id="copy">Copy</button></div></li>
+      <li><h3>Give it a face</h3><p>Type Clip as the title, or use this picture as the button's icon.</p>
+        <div class="face"><img src="stream-deck-clip.png" width="60" height="60" alt="Green button icon that says Clip"><a href="stream-deck-clip.png" target="_blank" rel="noopener">Open the icon to save it</a></div></li>
+      <li><h3>Press it</h3><p>You get the Replay saved popup. If it says UnShadow Play isn't open, start the app and press it again.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;counter-reset:s;margin:clamp(28px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px)}
+.steps li{counter-increment:s}.steps li::before{content:counter(s);display:grid;place-items:center;width:56px;height:52px;margin-bottom:18px;border-radius:11px;background:var(--g);box-shadow:0 6px 0 #1f9d50;color:var(--deep);font-weight:800;font-size:24px}
+.warn{margin-top:clamp(36px,5vw,60px);padding:clamp(22px,3vw,36px);border-radius:16px;background:var(--deep);color:#eafbf0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px clamp(24px,4vw,56px)}
+.warn h3{font-size:clamp(23px,2.6vw,30px);font-stretch:112%;font-weight:800}.warn p+p{margin-top:12px}
+@media(max-width:860px){.steps,.warn{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="install">
+  <div class="w">
+    <h2>Installing it</h2>
+    <ol class="steps">
+      <li><h3>Open the file</h3><p>It installs by itself and doesn't ask you anything. After that it starts with Windows, which you can turn off.</p></li>
+      <li><h3>Wait for Ready</h3><p>The first start downloads the recorder. The bottom left of the app says Ready when it's done.</p></li>
+      <li><h3>Play and press your key</h3><p>It's F10 until you change it in Settings. The popup shows at the top right. No popup? Set your game to borderless windowed.</p></li>
+    </ol>
+    <div class="warn">
+      <h3>Windows will probably warn you</h3>
+      <div>
+        <p>You may see "Windows protected your PC". It shows up because the app is new and I haven't paid for a certificate yet. If you're happy with where you got it, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+        <p>You don't have to take my word for it. <a href="https://github.com/xChaleur/unshadow-play">All the code is public</a>, and GitHub builds the installer from it <a href="https://github.com/xChaleur/unshadow-play/actions">where anyone can watch</a>.</p>
+        <p>If your PC has Smart App Control turned on, it may block the app completely. Please don't turn that off for this app. I'm planning a Microsoft Store version that won't have the problem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qa{background:var(--tint)}
+.qa .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(28px,5vw,72px)}
+details{border-top:2px solid var(--ink)}details:last-child{border-bottom:2px solid var(--ink)}
+summary{padding:18px 40px 18px 0;font-weight:700;font-size:19px;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:28px;line-height:1.2;font-weight:500}details[open] summary::after{content:"\2212"}
+details p{padding-bottom:20px;color:var(--soft)}
+@media(max-width:860px){.qa .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="qa" id="questions">
+  <div class="w">
+    <h2>Questions</h2>
+    <div>
+      <details open><summary>How is it different from other clipping software?</summary><p>The idea is the same: it keeps the last bit of your game ready, and one key saves it. I made this one because I wanted it to stay on when DRM gets in the way, tell me every time that my clip really saved, and put it in the right folder.</p></details>
+      <details><summary>Will I lose fps?</summary><p>A little. Any recorder costs something. Your graphics card's video encoder does most of the work, and "Go easy on my game" keeps it light. I haven't published test numbers yet.</p></details>
+      <details><summary>Which games does it work with?</summary><p>It records your main screen, so there's nothing to set up for each game. If a game runs as admin, Windows may block the hotkey there. A <a href="#streamdeck">Stream Deck button</a> doesn't use the hotkey, so try that there.</p></details>
+      <details><summary>Where do my clips go?</summary><p>To Videos\UnShadow Play on your PC, unless you pick another folder. They aren't uploaded anywhere.</p></details>
+      <details><summary>What does it connect to?</summary><p>GitHub, to look for updates. And the servers of Segra, the app this is built on, for the recorder, the list of games and their icons. There's no account and no ads from other companies.</p></details>
+      <details><summary>Which version should I get?</summary><p>GitHub has the most recent version, with new things first. The Microsoft Store will have the most stable one, updated less often. The Store version isn't out yet, so get it from GitHub for now.</p></details>
+      <details><summary>How do updates work?</summary><p>The app tells you when there's a new version and you choose when to install it. You can also let it update by itself while you're not playing.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. If you like it, you can <a href="https://ko-fi.com/xchaleur">leave a tip on Ko-fi</a>. Tips don't unlock anything.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{background:var(--g);color:var(--deep);padding-block:clamp(56px,7vw,92px) 34px}
+.end .go{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between}
+.end .w>small{display:block;margin-top:clamp(48px,6vw,80px);padding-top:20px;border-top:2px solid var(--deep);font-size:14px;line-height:1.6}
+.end nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:10px;font-size:16px;font-weight:600}.end nav a{min-height:44px;display:flex;align-items:center}
+.end .w>small p{max-width:90ch}
+</style>
+<footer class="end">
+  <div class="w">
+    <div class="go">
+      <h2>Have it running before the next one</h2>
+      <div class="dl"><a class="btn pc" href="https://github.com/xChaleur/unshadow-play/releases/latest/download/UnShadowPlay-win-Setup.exe"><span>Download from GitHub<small>Most recent version</small></span></a><a class="btn phone" href="#top">Send it to my PC</a><p class="store"><b>Microsoft Store</b>Most stable, coming soon</p></div>
+    </div>
+    <small>
+      <nav aria-label="Links"><a href="https://github.com/xChaleur/unshadow-play/issues">Get help</a><a href="https://github.com/xChaleur/unshadow-play/releases">All versions</a><a href="https://github.com/xChaleur/unshadow-play">Source code</a><a href="https://ko-fi.com/xchaleur">Ko-fi</a></nav>
+      <p>UnShadow Play is a modified version of <a href="https://github.com/Segergren/Segra">Segra</a>, free software under the GPLv2 license. It isn't made by or connected to Riot Games or the makers of Segra. Valorant footage is from my own game. Valorant belongs to Riot Games.</p>
+    </small>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const play = $('play'), rew = $('rew'), screen = $('screen'), pop = $('pop'), out = $('out'), key = $('key');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const site = 'https://unshadowplay.com/';
+  let busy = false, hide;
+
+  // Phones and tablets can't run a Windows app, so they get a way to pass the page on
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+    document.querySelectorAll('.pc').forEach(e => e.style.display = 'none');
+    document.querySelectorAll('.phone').forEach(e => e.style.display = e.matches('.btn') ? 'inline-flex' : 'block');
+    out.innerHTML = '<b>Go on, press it.</b>This is what it does on your PC.';
+  }
+  $('send').addEventListener('click', async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'UnShadow Play', url: site }); return; }
+      await navigator.clipboard.writeText(site);
+      $('sent').textContent = 'Link copied. Send it to yourself and open it on your PC.';
+    } catch (e) {
+      if (e.name !== 'AbortError') $('sent').textContent = 'On your PC, go to ' + site.slice(8);
+    }
+  });
+
+  const saved = () => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const name = `Valorant ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.mp4`;
+    out.replaceChildren(Object.assign(document.createElement('b'), { textContent: name }), 'That\'s how it would be saved, in your Valorant folder.');
+    pop.classList.add('on');
+    clearTimeout(hide); hide = setTimeout(() => pop.classList.remove('on'), 3200);
+  };
+  const press = () => {
+    if (busy) return;
+    busy = true;
+    key.classList.add('down'); setTimeout(() => key.classList.remove('down'), 130);
+    pop.classList.remove('on');
+    const length = rew.duration || 0;
+    if (calm || !length) { saved(); busy = false; return; }
+    // The rewind file is the same clip backwards and faster: start it at the frame on screen
+    rew.currentTime = length * (1 - Math.min(1, play.currentTime / play.duration || 0));
+    play.pause();
+    const done = () => {
+      clearTimeout(stop); rew.onended = null; rew.pause();
+      play.currentTime = 0; play.play().catch(() => {});
+      screen.classList.remove('going'); saved(); busy = false;
+    };
+    const stop = setTimeout(done, 2200);
+    rew.onended = done;
+    screen.classList.add('going');
+    rew.play().catch(done);
+  };
+  key.addEventListener('click', press);
+  addEventListener('keydown', e => {
+    if (e.key !== 'F10' || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+    const r = screen.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    e.preventDefault(); if (!e.repeat) press();
+  });
+  // The Stream Deck button and its setup
+  const deckPop = $('deckpop'); let deckHide;
+  $('deckclip').addEventListener('click', () => {
+    deckPop.innerHTML = '<i></i><div><b>Replay saved</b><span>Valorant</span></div>';
+    deckPop.classList.add('on');
+    clearTimeout(deckHide); deckHide = setTimeout(() => deckPop.classList.remove('on'), 2600);
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('sdpath').textContent); $('copy').textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren($('sdpath')); $('copy').textContent = 'Press Ctrl+C'; }
+    setTimeout(() => $('copy').textContent = 'Copy', 2500);
+  });
+  if (!calm) play.play().catch(() => {});
+}
+</script>
+</body>
+</html>
