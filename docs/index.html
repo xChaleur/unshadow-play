@@ -329,9 +329,7 @@ details p{padding-bottom:20px;color:var(--soft)}
   });
 
   const saved = () => {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
-    const name = `Valorant ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.mp4`;
-    out.replaceChildren(Object.assign(document.createElement('b'), { textContent: name }), 'That\'s how it would be saved, in your Valorant folder.');
+    out.innerHTML = '<b>Replay saved</b>';
     pop.classList.add('on');
     clearTimeout(hide); hide = setTimeout(() => pop.classList.remove('on'), 3200);
   };
