@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guide - UnShadow Play</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to set up UnShadow Play, save and trim clips, and what every setting does.">
+<meta property="og:title" content="UnShadow Play guide">
+<meta property="og:description" content="How to set it up, save and trim clips, and what every setting does.">
+<meta property="og:image" content="https://unshadowplay.com/share.jpg">
+<link rel="canonical" href="https://unshadowplay.com/guide.html">
+<meta property="og:url" content="https://unshadowplay.com/guide.html">
+<meta name="theme-color" content="#4ade80">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light dark;--g:#4ade80;--deep:#072312;--bg:light-dark(#fff,#0a1a10);--ink:light-dark(#072312,#eafbf0);--soft:light-dark(#46594d,#a5bcae);--line:light-dark(#cfe3d6,#234231);--tint:light-dark(#e6f9ed,#10291a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-stretch:120%;font-weight:800;line-height:1.04;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,50px)}h3{font-size:20px;font-weight:700;line-height:1.25;margin:0 0 6px}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}img,video{display:block;max-width:100%}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:700 18px/1.2 Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#0d3b1f}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.bar{background:var(--g);color:#072312}.top{display:flex;align-items:center;gap:22px;padding-block:18px;font-weight:600}
+.top .name{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:18px;text-decoration:none}
+.top img{width:36px;height:36px}.top a:not(.name){min-height:44px;display:flex;align-items:center;text-decoration:none;white-space:nowrap}.top a:hover{text-decoration:underline}
+.bar h1{font-size:clamp(40px,6vw,72px);padding-top:clamp(18px,3vw,40px)}.bar .lead{font-size:20px;font-weight:600;margin:18px 0 0;padding-bottom:clamp(30px,4vw,52px);max-width:52ch}
+.cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(36px,6vw,96px);padding-block:clamp(34px,5vw,64px) clamp(60px,8vw,110px)}
+.toc{position:sticky;top:26px;align-self:start;font-size:16px}.toc ul{list-style:none;margin:0;padding:0}.toc a{display:flex;align-items:center;min-height:40px;font-weight:600;text-decoration:none}.toc a:hover{text-decoration:underline}.toc ul ul{padding-left:16px}.toc ul ul a{font-weight:500;min-height:34px;color:var(--soft)}
+article section+section{margin-top:clamp(56px,7vw,88px)}article h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:14px}article section>p+p{margin-top:12px}
+article section{scroll-margin-top:20px}.set{scroll-margin-top:16px}
+.steps{list-style:none;counter-reset:s;margin:26px 0 0;padding:0;display:grid;gap:26px;max-width:720px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:20px}.steps li::before{content:counter(s);grid-row:1/9;display:grid;place-items:center;width:48px;height:45px;border-radius:10px;background:var(--g);box-shadow:0 5px 0 #1f9d50;color:#072312;font-weight:800;font-size:21px}
+.steps li>*{grid-column:2}.steps p+p{margin-top:8px}
+.shot{width:100%;height:auto;border-radius:14px;margin:26px 0;border:1px solid var(--line)}
+.grp{font-size:22px;font-weight:800;font-stretch:112%;margin:44px 0 0}
+.sets{margin-top:12px;border-top:3px solid var(--ink)}.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:4px 28px;padding:18px 0;border-bottom:1px solid var(--line)}
+h4{font-size:19px;font-weight:700;line-height:1.3;margin:0}.st{font-weight:700;grid-column:2;grid-row:1/3;font-size:16px;overflow-wrap:anywhere}.st span{display:block;font-weight:500;color:var(--soft);font-size:14px}.d{grid-column:1;color:var(--soft)}.d b{color:var(--ink)}.d p+p{margin-top:8px}
+.tw{overflow-x:auto;margin-top:22px}table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:3px solid var(--ink)}tbody th{font-weight:700}
+.note{margin-top:14px;font-size:16px;color:var(--soft)}
+.fix h3{margin-top:28px}.fix ul,.share{margin:8px 0 0;padding-left:22px;max-width:62ch}.fix li+li,.share li+li{margin-top:6px}
+kbd{font:700 15px/1 Archivo,Arial,sans-serif;display:inline-block;padding:5px 9px 6px;border-radius:7px;background:var(--tint);border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:36px}.toc{position:static;padding:14px 20px;border-radius:14px;background:var(--tint)}.toc a{min-height:44px}.toc ul ul{display:none}}
+@media(max-width:560px){.set{grid-template-columns:minmax(0,1fr)}.st{grid-column:1;grid-row:auto}.st span{display:inline}.top{gap:14px}th,td{padding-right:12px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <nav class="w top" aria-label="Main"><a class="name" href="index.html"><img src="icon.png" alt="" width="36" height="36">UnShadow Play</a><a href="index.html">Home</a><a href="contact.html">Contact</a></nav>
+  <div class="w"><h1>Guide</h1><p class="lead">How to set it up, save and trim clips, and what every setting does.</p></div>
+</header>
+<div class="w cols">
+<nav class="toc" aria-label="On this page"><ul>
+  <li><a href="#setup">Set it up</a></li><li><a href="#clips">Watch, trim and share</a></li>
+  <li><a href="#pick">Which settings to pick</a></li>
+  <li><a href="#settings">Settings</a></li><li><a href="#advanced">Advanced settings</a></li>
+  <li><a href="#fix">If something's wrong</a></li></ul></nav>
+<main><article>
+<section id="setup"><h2>Set it up</h2><p>You only do this once. After that it runs by itself.</p>
+<ol class="steps">
+<li><h3>Install the app</h3><p><a href="https://apps.microsoft.com/detail/9P4M5QR6SSZM">Get it from the Microsoft Store</a>, or <a href="https://github.com/xChaleur/unshadow-play/releases/latest/download/UnShadowPlay-win-Setup.exe">download it from GitHub</a>. The Store one is the easiest because Windows won't warn you about it. Install only one of them.</p></li>
+<li><h3>Wait for Ready</h3><p>Look at the bottom left of the app. When it says Ready, it's already keeping your last 30 seconds.</p></li>
+<li><h3>Pick your key</h3><p>It's F10 to start with. To change it, click Change under Ready, or go to Settings and click the button next to Save hotkey. Then press the key you want.</p></li>
+<li><h3>Decide about your mic</h3><p>Your voice is in your clips unless you turn it off. It's in Settings, under Microphone.</p></li>
+<li><h3>Set your game to borderless windowed</h3><p>It's in your game's video settings. The popup can't always show over a game in full screen, and some games come out black.</p></li>
+<li><h3>Play and press your key</h3><p>Press it right after something good happens. A popup at the top right says Replay saved. That's it.</p></li>
+</ol>
+<p class="note">Have a Stream Deck? <a href="index.html#streamdeck">One button can save your clips too</a>.</p></section>
+
+<section id="clips"><h2>Watch, trim and share</h2><p>Every clip you save shows up under Replays. Click one to watch it.</p>
+<img class="shot" src="trim.webp" width="1600" height="900" alt="A replay open in the app, with a green part marked on the timeline and the Pick a part and Save as clip buttons below it">
+<ol class="steps">
+<li><h3>Press Pick a part</h3><p>A green part shows up on the timeline.</p></li>
+<li><h3>Drag its edges</h3><p>Cover only the moment you want. You can pick more than one part, and they're joined into one clip.</p></li>
+<li><h3>Press Save as clip</h3><p>The short version goes under Clips. The full replay stays as it was.</p></li>
+</ol>
+<h3 style="margin-top:36px">Sharing it</h3>
+<ul class="share"><li><b>Copy</b> copies the video, so you can paste it into a chat like Discord.</li><li>The arrow next to Copy makes a smaller one, for apps with a size limit.</li><li><b>Show in folder</b> is in the menu with three dots on each clip.</li></ul>
+<h3 style="margin-top:32px">Handy keys while watching</h3>
+<p><kbd>Space</kbd> plays and pauses. <kbd>&larr;</kbd> <kbd>&rarr;</kbd> skip 5 seconds. <kbd>,</kbd> <kbd>.</kbd> move one frame. <kbd>F</kbd> fills the screen and <kbd>M</kbd> mutes.</p></section>
+
+<section id="pick"><h2>Which settings to pick</h2><p>The settings it comes with work for most people. Change them if one of these sounds like you.</p>
+<div class="tw"><table><thead><tr><th scope="col">If you</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><th scope="row">Want the most fps</th><td>Quality on Low or Standard. Leave Go easy on my game on.</td></tr>
+<tr><th scope="row">Want the best looking clips</th><td>Quality on High. Turn off Go easy on my game.</td></tr>
+<tr><th scope="row">Post to Discord or TikTok</th><td>Quality on Standard. Files are smaller and still look good.</td></tr>
+<tr><th scope="row">Forget to press the key in time</th><td>Replay length on 1 or 2 minutes, then trim it.</td></tr>
+<tr><th scope="row">Don't have much space</th><td>Quality on Standard, and set Delete old replays to a size you're fine with.</td></tr>
+</tbody></table></div>
+<h3 id="memory" style="margin-top:40px">How much memory each length uses</h3><p>This is at most, while the app is keeping your last moments. AMD cards use a bit more.</p>
+<div class="tw"><table><thead><tr><th scope="col">Length</th><th scope="col">Standard</th><th scope="col">High</th></tr></thead><tbody>
+<tr><th scope="row">15 seconds</th><td>90 MB</td><td>160 MB</td></tr><tr><th scope="row">30 seconds</th><td>180 MB</td><td>320 MB</td></tr><tr><th scope="row">1 minute</th><td>360 MB</td><td>630 MB</td></tr><tr><th scope="row">2 minutes</th><td>720 MB</td><td>1.3 GB</td></tr><tr><th scope="row">5 minutes</th><td>1.8 GB</td><td>3.2 GB</td></tr><tr><th scope="row">10 minutes</th><td>3.6 GB</td><td>5 GB, and clips may come out a little shorter</td></tr>
+</tbody></table></div></section>
+
+<section id="settings"><h2>Settings</h2><p>Click Settings on the left of the app. "Starts as" is what it's set to when you install it.</p>
+<h3 class="grp">Replays</h3>
+<div class="sets">
+<div class="set" id="keep-replays-ready"><h4>Keep replays ready</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>This is the main switch. While it's on, the app holds the last moments of your screen in memory. Nothing becomes a video until you press your key. Turn it off and the bottom left says Not running, and no clips can be saved.</p></div></div>
+<div class="set" id="save-hotkey"><h4>Save hotkey</h4><p class="st"><span>Starts as</span> F10</p><div class="d"><p>The key that saves a clip. Click the button, then press the key or keys you want, like Alt and F9 together. Pick something your game doesn't use. Press Esc if you change your mind.</p></div></div>
+<div class="set" id="replay-length"><h4>Replay length</h4><p class="st"><span>Starts as</span> 30 seconds</p><div class="d"><p>How far back a clip goes, from 15 seconds to 10 minutes. Longer clips use more memory while you play. <a href="#memory">See how much</a>.</p></div></div>
+<div class="set" id="screen-to-record"><h4>Screen to record</h4><p class="st"><span>Starts as</span> Main screen</p><div class="d"><p>Only shows if you have more than one screen. Pick the one you play on.</p></div></div>
+</div>
+<h3 class="grp">Video and sound</h3>
+<div class="sets">
+<div class="set" id="quality"><h4>Quality</h4><p class="st"><span>Starts as</span> High</p><div class="d"><p>Low is 720p at 30 fps. Standard is 1080p at 60 fps. High is 1440p at 60 fps, or 1080p if your screen is smaller than 1440p. If your game stutters or your files are too big, go one step lower.</p></div></div>
+<div class="set" id="microphone"><h4>Microphone</h4><p class="st"><span>Starts as</span> Windows default</p><div class="d"><p>Your voice is in your clips unless you choose Off. If the wrong mic is used, pick yours from the list.</p></div></div>
+<div class="set" id="sound-effects"><h4>Sound effects</h4><p class="st"><span>Starts as</span> Half volume</p><div class="d"><p>How loud the app's own sounds are, like the one when you save. Slide it all the way left to silence them.</p></div></div>
+</div>
+<h3 class="grp">Saving</h3>
+<div class="sets">
+<div class="set" id="save-folder"><h4>Save folder</h4><p class="st"><span>Starts as</span> Videos\UnShadow Play</p><div class="d"><p>Where your clips go. Every game gets its own folder inside. If there's already a folder for that game, the app uses it.</p></div></div>
+<div class="set" id="delete-old-replays"><h4>Delete old replays</h4><p class="st"><span>Starts as</span> Never</p><div class="d"><p>Pick a size and the app deletes its oldest replays when the folder gets bigger than that. Other videos in the folder count toward the size, but the app doesn't delete those.</p></div></div>
+</div>
+<h3 class="grp">App</h3>
+<div class="sets">
+<div class="set" id="start-with-windows"><h4>Start with Windows</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Opens the app when you turn on your PC, so you never have to remember it.</p></div></div>
+<div class="set" id="start-minimized"><h4>Start minimized</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Starts quietly by the clock, without opening the window.</p></div></div>
+<div class="set" id="keep-running-when-i-close-the-window"><h4>Keep running when I close the window</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Closing the window only hides it, and you can still save clips. Turn this off if you want the X to quit the app.</p></div></div>
+<div class="set" id="install-updates-automatically"><h4>Install updates automatically</h4><p class="st"><span>Starts as</span> Off</p><div class="d"><p>GitHub version only. When it's off, the app tells you about a new version and you choose when to install it. When it's on, it updates while you're not playing. The Microsoft Store updates its own version.</p></div></div>
+</div>
+</section>
+<section id="advanced"><h2>Advanced settings</h2><p>These are at the bottom of Settings, under Advanced. Most people never need them.</p>
+<h3 class="grp">Game performance</h3>
+<div class="sets">
+<div class="set" id="go-easy-on-my-game"><h4>Go easy on my game</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Makes the video the fastest way, so your game keeps more of your graphics card. Turn it off for slightly cleaner video in fast action.</p></div></div>
+<div class="set" id="newer-screen-recording"><h4>Newer screen recording</h4><p class="st"><span>Starts as</span> On in Windows 11, off in Windows 10</p><div class="d"><p>Stops your screens from going black for a second when Netflix or Spotify starts. In Windows 10 it puts a yellow border around your screen, so it starts off there.</p></div></div>
+<div class="set" id="put-smooth-replays-first"><h4>Put smooth replays first</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Only shows when Record the game directly is on, and not with Intel graphics. Keeps clips from stuttering in heavy games. Turn it off to give the game a few more frames.</p></div></div>
+</div>
+<h3 class="grp">Fixing problems</h3>
+<div class="sets">
+<div class="set" id="record-the-game-directly"><h4>Record the game directly</h4><p class="st"><span>Starts as</span> Off</p><div class="d"><p>Records only the game instead of the whole screen, and starts when a game opens. Try it if your clips are black or show the wrong thing.</p></div></div>
+<div class="set" id="start-fresh-after-each-save"><h4>Start fresh after each save</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>After you save, the app starts counting again from zero. So if you save twice 10 seconds apart, the second clip is only about 10 seconds. Turn it off if you want every clip at full length, even if they overlap.</p></div></div>
+<div class="set" id="fill-the-screen-for-stretched-games"><h4>Fill the screen for stretched games</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>For people who play in 4:3. The video fills the frame instead of having black bars on the sides.</p></div></div>
+<div class="set" id="record-in-hdr"><h4>Record in HDR</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Only shows if you have an HDR screen. Turn it off if your clips look washed out when you share them.</p></div></div>
+</div>
+<h3 class="grp">File names</h3>
+<div class="sets">
+<div class="set" id="replay-names"><h4>Replay names</h4><p class="st"><span>Starts as</span> Game, then date</p><div class="d"><p>A clip is called something like <b>Overwatch 2026-12-27 21-14-10.mp4</b>. You can switch the order, use only the date, or choose Make my own and put the parts in any order with your own words. Clips you already have keep their names.</p></div></div>
+</div>
+<h3 class="grp">Sound</h3>
+<div class="sets">
+<div class="set" id="pc-sound"><h4>PC sound</h4><p class="st"><span>Starts as</span> Windows default</p><div class="d"><p>The speakers or headset the app records. Change it only if your clips have no game sound.</p></div></div>
+<div class="set" id="reduce-microphone-noise"><h4>Reduce microphone noise</h4><p class="st"><span>Starts as</span> On</p><div class="d"><p>Cuts out fans and keyboard noise. Turn it off if your voice sounds muffled.</p></div></div>
+</div>
+<h3 class="grp">Your own video quality</h3>
+<div class="sets">
+<div class="set" id="use-my-own-settings"><h4>Use my own settings</h4><p class="st"><span>Starts as</span> Off</p><div class="d"><p>Replaces Low, Standard and High with your own numbers. These five show up when you turn it on:</p><p><b>Resolution:</b> the size of the video, from 720p up to 4K. You only see sizes your screen can fill.</p><p><b>Frame rate:</b> 30, 60, 120 or 144 fps. Higher is smoother and makes bigger files.</p><p><b>Bitrate:</b> how much detail is kept each second. 30 is good for 1080p and 50 for 1440p.</p><p><b>Made by:</b> keep this on Graphics card. Processor is much harder on your game.</p><p><b>Video format:</b> H.264 plays everywhere. HEVC and AV1 make smaller files, but some apps can't open them.</p></div></div>
+</div>
+<h3 class="grp">More</h3>
+<div class="sets">
+<div class="set" id="ask-before-deleting"><h4>Ask before deleting</h4><p class="st"><span>Starts as</span> Off</p><div class="d"><p>Asks you first when you delete a video.</p></div></div>
+<div class="set" id="log-file"><h4>Log file</h4><div class="d"><p>Opens a file that lists what the app did. If something breaks, send it along when you <a href="contact.html">contact me</a>.</p></div></div>
+</div>
+</section>
+<section id="fix" class="fix"><h2>If something's wrong</h2>
+<h3>I press my key and nothing happens</h3><ul><li>Check that the bottom left of the app says Ready.</li><li>Try another key. Your game or another app may be using that one.</li><li>If the game runs as admin, Windows may block the key. Use the Save replay button in the app, or a <a href="index.html#streamdeck">Stream Deck button</a>.</li></ul>
+<h3>It saves, but I don't see the popup</h3><ul><li>Set your game to borderless windowed.</li></ul>
+<h3>The popup says Replay not saved</h3><ul><li><b>The replay buffer isn't running:</b> turn on Keep replays ready in Settings.</li><li><b>The last one is still saving:</b> wait a few seconds and press again.</li><li><b>Open UnShadow Play for details:</b> open the app and it tells you what went wrong.</li></ul>
+<h3>My clips are black</h3><ul><li>Set your game to borderless windowed.</li><li>In Advanced, try Record the game directly.</li><li>If it's still black, turn off Newer screen recording.</li><li>A protected video, like Netflix, always comes out black if it's on the screen you record.</li></ul>
+<h3>My clips have no sound, or the wrong mic</h3><ul><li>No game sound: open Advanced and pick your headset or speakers under PC sound.</li><li>Wrong mic: pick yours under Microphone.</li></ul>
+<h3>My clip is shorter than it should be</h3><ul><li>You saved another one just before it. Turn off Start fresh after each save if you don't want that.</li><li>Right after the app starts, it hasn't kept a full clip yet.</li></ul>
+<h3>My game runs worse</h3><ul><li>Set Quality one step lower.</li><li>Check that Go easy on my game is on.</li><li>Close other apps that record, so only one is running.</li></ul>
+<h3>There's a yellow border around my screen</h3><ul><li>That's Windows 10. Turn off Newer screen recording in Advanced.</li></ul>
+<h3>Still stuck?</h3><p>Open Advanced and click Show file next to Log file. Then <a href="contact.html">contact me</a>, tell me what happened and attach that file.</p></section>
+</article></main></div>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c9d9649ffbd146e49dbeab8b1f621831"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
